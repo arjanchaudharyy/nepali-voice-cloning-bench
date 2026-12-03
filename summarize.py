@@ -13,18 +13,24 @@ import glob
 import json
 import os
 from collections import defaultdict
+from typing import Any
+
+Item = dict[str, Any]
+Row = dict[str, Any]
 
 
-def pair_key(it):
+def pair_key(it: Item) -> tuple[str, str]:
     return (it["prompt_audio"], it["target_text"])
 
 
-def summarize(rows, items):
+def summarize(rows: list[Row], items: list[Item]) -> dict[str, Any]:
     pair = {it["id"]: pair_key(it) for it in items}
-    g = defaultdict(list)
+    g: defaultdict[tuple[str, str], list[Row]] = defaultdict(list)
     for r in rows:
         g[pair[r["id"]]].append(r)
-    mean = lambda rs, k: sum(r[k] for r in rs) / len(rs)
+
+    def mean(rs: list[Row], k: str) -> float:
+        return sum(r[k] for r in rs) / len(rs)
     return {
         "n_pairs": len(g),
         "cer": round(100 * sum(mean(rs, "errors") for rs in g.values()) / sum(mean(rs, "chars") for rs in g.values()), 2),
@@ -33,13 +39,13 @@ def summarize(rows, items):
     }
 
 
-def per_item(rows):
+def per_item(rows: list[Row]) -> dict[str, Any]:
     n = len(rows)
     return {"n": n, "cer": round(100 * sum(r["errors"] for r in rows) / sum(r["chars"] for r in rows), 2),
             "voice_match": round(sum(r["sim"] for r in rows) / n, 3), "utmos": round(sum(r["utmos"] for r in rows) / n, 2)}
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=".")
     a = ap.parse_args()
