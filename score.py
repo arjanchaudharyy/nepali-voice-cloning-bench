@@ -17,6 +17,7 @@ import json
 import os
 import re
 import unicodedata
+from typing import Any
 
 import librosa
 import torch
@@ -26,7 +27,7 @@ from nepali_norm import normalize
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def norm(s):
+def norm(s: str) -> str:
     if re.search(r"[0-9०-९]", s):
         s = normalize(s, english=False)
     s = unicodedata.normalize("NFC", s)
@@ -34,7 +35,7 @@ def norm(s):
     return " ".join(s.split())
 
 
-def ed(a, b):
+def ed(a: str, b: str) -> int:
     d = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
         p, d[0] = d[0], i
@@ -44,7 +45,7 @@ def ed(a, b):
 
 
 class MMS:
-    def __init__(self):
+    def __init__(self) -> None:
         from transformers import AutoProcessor, Wav2Vec2ForCTC
         self.proc = AutoProcessor.from_pretrained("facebook/mms-1b-all", target_lang="npi")
         self.model = Wav2Vec2ForCTC.from_pretrained("facebook/mms-1b-all", target_lang="npi",
@@ -55,13 +56,13 @@ class MMS:
             if re.search(r"[A-Za-z]", tok) and not tok.startswith("<"):
                 self.mask[i] = float("-inf")
 
-    def __call__(self, w):
+    def __call__(self, w: Any) -> str:
         inp = {k: v.to(DEV) for k, v in self.proc(w, sampling_rate=16000, return_tensors="pt").items()}
         with torch.no_grad():
             return self.proc.decode((self.model(**inp).logits[0] + self.mask).argmax(-1))
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--audio", required=True)
@@ -74,11 +75,11 @@ def main():
     spk = EncoderClassifier.from_hparams("speechbrain/spkrec-ecapa-voxceleb", run_opts={"device": DEV})
     mos = torch.hub.load("tarepan/SpeechMOS:v1.2.0", "utmos22_strong", trust_repo=True).to(DEV).eval()
 
-    def emb(w):
+    def emb(w: Any) -> Any:
         with torch.no_grad():
             return spk.encode_batch(torch.tensor(w).unsqueeze(0).to(DEV)).squeeze()
 
-    rows = []
+    rows: list[dict[str, Any]] = []
     for line in open(os.path.join(a.data, "items.jsonl"), encoding="utf-8"):
         it = json.loads(line)
         p = os.path.join(a.audio, f"{it['id']}.wav")

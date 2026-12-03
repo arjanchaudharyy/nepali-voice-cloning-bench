@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["score.py", "summarize.py", "nepali_norm.py", "pitch_check.py", "tests"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+# Heavy model libraries are not installed in CI. Treat only these imports as untyped.
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "librosa", "librosa.*", "transformers", "transformers.*", "speechbrain", "speechbrain.*"]
+ignore_missing_imports = true

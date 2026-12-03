@@ -93,6 +93,16 @@ Per voice group the picture differs: in group `0_0` Swar and IndicF5 come out lo
 
 Outputs of every listed system are in the dataset under `outputs/<track>/<system>/`.
 
+## Development
+
+The tests and type check need no models, GPU or dataset download.
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+mypy
+```
+
 ## Licence
 
 Code: MIT. Audio and text derived from FLEURS: CC BY 4.0 (Google). System outputs: released under CC BY 4.0 by Naamche Labs for checking the results.

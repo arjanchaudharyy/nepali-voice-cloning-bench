@@ -2,3 +2,6 @@ data/
 __pycache__/
 *.wav
 .DS_Store
+.venv/
+.mypy_cache/
+.pytest_cache/

@@ -1,0 +1,4 @@
+# Test and type-check tools. No model libraries: the tests replace torch, librosa and the models with fakes.
+numpy<2
+pytest
+mypy
